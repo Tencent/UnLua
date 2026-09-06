@@ -14,9 +14,11 @@ MacNoEditor/
 Android_*/
 IOS/
 *.sln
+*.slnx
 *.VC.db
 *.xcworkspace
 /.idea
+.vsconfig
 /TPSProject.sln.DotSettings.user
 /Plugins/Developer/RiderLink
 /Benchmark
