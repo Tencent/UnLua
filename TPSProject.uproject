@@ -1,6 +1,6 @@
 {
 	"FileVersion": 3,
-	"EngineAssociation": "4.26",
+	"EngineAssociation": "5.8",
 	"Category": "",
 	"Description": "",
 	"Modules": [
@@ -28,7 +28,7 @@
 		},
 		{
 			"Name": "UnLuaTestSuite",
-			"Enabled": true
+			"Enabled": false
 		}
 	]
 }
