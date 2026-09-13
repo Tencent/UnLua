@@ -33,7 +33,6 @@ namespace UnLuaTestSuite
     private:
         FString MapName;
         bool bForceReload;
-        TUniquePtr<FWaitForMapToLoadCommand> WaitForMapToLoad;
     };
 
     class FEndPlayMapCommand : public IAutomationLatentCommand
