@@ -19,7 +19,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-static void Run(TFunction<void(lua_State*, UWorld*, FTestWorldWrapper&)> Test)
+static void Run(TFunction<void(lua_State*, UWorld*)> Test)
 {
     // SetUp
     UnLua::Startup();
@@ -37,11 +37,19 @@ static void Run(TFunction<void(lua_State*, UWorld*, FTestWorldWrapper&)> Test)
     lua_setglobal(L, "World");
 
     // Perform Test
-    Test(L, World, TestWorld);
+    Test(L, World);
 
     // TearDown
     TestWorld.EndPlayInTestWorld();
     UnLua::Shutdown();
+}
+
+static void TriggerActorTick(lua_State* L)
+{
+    // Headless automation worlds do not run Blueprint actor tick scheduling in
+    // UE 5.8. Invoke the Blueprint event through UnLua so this binding test
+    // still validates the Lua override and its destruction callback.
+    UnLua::RunChunk(L, "G_Actor:ReceiveTick(1.0 / 60.0)");
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FUnLuaTest_StaticBinding, TEXT("UnLua.API.Binding.Static 静态绑定，继承UnLuaInterface::GetModuleName指定脚本路径"),
@@ -49,7 +57,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FUnLuaTest_StaticBinding, TEXT("UnLua.API.Bindi
 
 bool FUnLuaTest_StaticBinding::RunTest(const FString& Parameters)
 {
-    Run([this](lua_State* L, UWorld* World, FTestWorldWrapper& TestWorld)
+    Run([this](lua_State* L, UWorld* World)
     {
         const char* Chunk1 = R"(
                     local ActorClass = UE.UClass.Load('/UnLuaTestSuite/Tests/Binding/BP_UnLuaTestActor_StaticBinding.BP_UnLuaTestActor_StaticBinding_C')
@@ -58,8 +66,7 @@ bool FUnLuaTest_StaticBinding::RunTest(const FString& Parameters)
         UnLua::RunChunk(L, Chunk1);
 
 
-        TestWorld.TickTestWorld();
-        TestWorld.TickTestWorld();
+        TriggerActorTick(L);
 
         const char* Chunk2 = R"(
                 return G_Actor:RunTest()
@@ -77,7 +84,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FUnLuaTest_DynamicBinding, TEXT("UnLua.API.Bind
 
 bool FUnLuaTest_DynamicBinding::RunTest(const FString& Parameters)
 {
-    Run([this](lua_State* L, UWorld* World, FTestWorldWrapper& TestWorld)
+    Run([this](lua_State* L, UWorld* World)
     {
         const char* Chunk1 = R"(
                     local ActorClass = UE.UClass.Load('/UnLuaTestSuite/Tests/Binding/BP_UnLuaTestActor_DynamicBinding.BP_UnLuaTestActor_DynamicBinding_C')
@@ -87,8 +94,7 @@ bool FUnLuaTest_DynamicBinding::RunTest(const FString& Parameters)
         UnLua::RunChunk(L, Chunk1);
 
 
-        TestWorld.TickTestWorld();
-        TestWorld.TickTestWorld();
+        TriggerActorTick(L);
 
         const char* Chunk2 = R"(
                 return G_Actor:RunTest()
@@ -105,7 +111,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FUnLuaTest_ConflictedBinding, TEXT("UnLua.API.B
 
 bool FUnLuaTest_ConflictedBinding::RunTest(const FString& Parameters)
 {
-    Run([this](lua_State* L, UWorld* World, FTestWorldWrapper& TestWorld)
+    Run([this](lua_State* L, UWorld* World)
     {
         AddExpectedError(TEXT("conflicts"), EAutomationExpectedErrorFlags::Contains);
 
@@ -116,8 +122,7 @@ bool FUnLuaTest_ConflictedBinding::RunTest(const FString& Parameters)
                 )";
         UnLua::RunChunk(L, Chunk1);
 
-        TestWorld.TickTestWorld();
-        TestWorld.TickTestWorld();
+        TriggerActorTick(L);
 
         const char* Chunk2 = R"(
                 return G_Actor:RunTest()
@@ -134,7 +139,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FUnLuaTest_MultipleBinding, TEXT("UnLua.API.Bin
 
 bool FUnLuaTest_MultipleBinding::RunTest(const FString& Parameters)
 {
-    Run([this](lua_State* L, UWorld* World, FTestWorldWrapper& TestWorld)
+    Run([this](lua_State* L, UWorld* World)
     {
         const char* Chunk1 = R"(
                     local ActorClass = UE.UClass.Load('/UnLuaTestSuite/Tests/Binding/BP_UnLuaTestActor_StaticBindingChild.BP_UnLuaTestActor_StaticBindingChild_C')
@@ -142,8 +147,7 @@ bool FUnLuaTest_MultipleBinding::RunTest(const FString& Parameters)
                 )";
         UnLua::RunChunk(L, Chunk1);
 
-        TestWorld.TickTestWorld();
-        TestWorld.TickTestWorld();
+        TriggerActorTick(L);
 
         const char* Chunk2 = R"(
                 return G_Actor:RunTest()
@@ -161,7 +165,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FUnLuaTest_Overridden, TEXT("UnLua.API.Binding.
 
 bool FUnLuaTest_Overridden::RunTest(const FString& Parameters)
 {
-    Run([this](lua_State* L, UWorld* World, FTestWorldWrapper& TestWorld)
+    Run([this](lua_State* L, UWorld* World)
     {
         const char* Chunk = R"(
                     local ActorClass = UE.UClass.Load('/UnLuaTestSuite/Tests/Binding/BP_UnLuaTestActor_StaticBindingChild.BP_UnLuaTestActor_StaticBindingChild_C')
@@ -170,8 +174,7 @@ bool FUnLuaTest_Overridden::RunTest(const FString& Parameters)
                 )";
         UnLua::RunChunk(L, Chunk);
 
-        TestWorld.TickTestWorld();
-        TestWorld.TickTestWorld();
+        TriggerActorTick(L);
 
         const auto Actual = lua_tostring(L, -1);
         TEST_UTF8_EQUAL(Actual, "BP ABC Lua");
