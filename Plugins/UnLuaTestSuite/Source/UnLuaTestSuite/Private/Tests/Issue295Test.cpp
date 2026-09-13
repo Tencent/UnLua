@@ -14,6 +14,7 @@
 
 #include "TestCommands.h"
 #include "UnLuaTestCommon.h"
+#include "Editor.h"
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -27,8 +28,15 @@ BEGIN_TESTSUITE(FIssue295Test, TEXT("UnLua.Regression.Issue295 动态绑定的UM
 
         ADD_LATENT_AUTOMATION_COMMAND(FOpenMapLatentCommand(MapName1))
         ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this] {
+            const auto World = GEditor->PlayWorld;
+            if (!World)
+            {
+                AddError(TEXT("Issue295 requires an active PIE world."));
+                return true;
+            }
+
             const auto L = UnLua::GetState();
-            UnLua::PushUObject(L, GWorld);
+            UnLua::PushUObject(L, World);
             lua_setglobal(L, "GWorld");
 
             const char* Chunk = R"(
@@ -52,13 +60,21 @@ BEGIN_TESTSUITE(FIssue295Test, TEXT("UnLua.Regression.Issue295 动态绑定的UM
             // Travel inside the already-running PIE session; scheduling a second
             // AutomationLoadMap while the test is being constructed races its
             // deferred PIE startup commands on UE 5.8.
-            GWorld->ServerTravel(MapName2);
+            if (GEditor->PlayWorld)
+                GEditor->PlayWorld->ServerTravel(MapName2);
             return true;
             }));
         ADD_LATENT_AUTOMATION_COMMAND(FEngineWaitLatentCommand(0.5));
         ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this] {
+            const auto World = GEditor->PlayWorld;
+            if (!World)
+            {
+                AddError(TEXT("Issue295 map travel did not leave an active PIE world."));
+                return true;
+            }
+
             const auto L = UnLua::GetState();
-            UnLua::PushUObject(L, GWorld);
+            UnLua::PushUObject(L, World);
             lua_setglobal(L, "GWorld");
 
             const char* Chunk = R"(
