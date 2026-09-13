@@ -130,12 +130,22 @@ namespace UnLuaTestSuite
     bool FEndPlayMapCommand::Update()
     {
 #if WITH_EDITOR
-#if ENGINE_MAJOR_VERSION < 5
-        if (GEditor && GEditor->PlayWorld)
-            GEditor->EndPlayMap();
-#endif
-#endif
+        if (!GEditor)
+            return true;
+
+        if (!bEndRequested && GEditor->PlayWorld)
+        {
+            // A latent command can run from within the active play world. Queue the
+            // shutdown and wait for it instead of tearing PIE down reentrantly.
+            GEditor->RequestEndPlayMap();
+            bEndRequested = true;
+            return false;
+        }
+
+        return GEditor->PlayWorld == nullptr && !GEditor->ShouldEndPlayMap();
+#else
         return true;
+#endif
     }
 }
 

@@ -40,6 +40,9 @@ namespace UnLuaTestSuite
     {
     public:
         virtual bool Update() override;
+
+    private:
+        bool bEndRequested = false;
     };
 }
 
