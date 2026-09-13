@@ -16,6 +16,7 @@
 
 #include "Containers/Set.h"
 #include "UObject/GCObject.h"
+#include "UObject/ObjectPtr.h"
 
 namespace UnLua
 {
@@ -58,7 +59,7 @@ namespace UnLua
         }
 
     private:
-        TSet<UObject*> ReferencedObjects;
+        TSet<TObjectPtr<UObject>> ReferencedObjects;
         FString Name = TEXT("FObjectReferencer");
     };
 }
