@@ -47,7 +47,15 @@ BEGIN_TESTSUITE(FIssue295Test, TEXT("UnLua.Regression.Issue295 动态绑定的UM
             CollectGarbage(RF_NoFlags, true);
             return true;
             }));
-        ADD_LATENT_AUTOMATION_COMMAND(FOpenMapLatentCommand(MapName2))
+        ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([MapName2] {
+            // The regression is the Destruct callback during a map transition.
+            // Travel inside the already-running PIE session; scheduling a second
+            // AutomationLoadMap while the test is being constructed races its
+            // deferred PIE startup commands on UE 5.8.
+            GWorld->ServerTravel(MapName2);
+            return true;
+            }));
+        ADD_LATENT_AUTOMATION_COMMAND(FEngineWaitLatentCommand(0.5));
         ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this] {
             const auto L = UnLua::GetState();
             UnLua::PushUObject(L, GWorld);
