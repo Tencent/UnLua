@@ -44,7 +44,7 @@ struct FUnLuaTest_Issue304 : FUnLuaTestBase
         UnLua::RunChunk(L, Chunk);
 
         const auto Result = lua_tostring(L, -1);
-        RUNNER_TEST_EQUAL(Result, "World");
+        RUNNER_TEST_UTF8_EQUAL(Result, "World");
 
         return true;
     }

@@ -235,6 +235,12 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(TestClass, PrettyName, (EAutomationTestFlags::C
     return true;\
     }
 
+#define RUNNER_TEST_UTF8_EQUAL(expression, expected)\
+    if (!GetTestRunner().TestEqual(TEXT(#expression), FUtf8StringView(reinterpret_cast<const UTF8CHAR*>(expression)), UTF8TEXTVIEW(expected)))\
+    {\
+    return true;\
+    }
+
 #define RUNNER_TEST_NULL(expression)\
     if (!GetTestRunner().TestNull(TEXT(#expression), expression))\
     {\

@@ -28,7 +28,7 @@
 		},
 		{
 			"Name": "UnLuaTestSuite",
-			"Enabled": false
+			"Enabled": true
 		},
 		{
 			"Name": "ModelContextProtocol",

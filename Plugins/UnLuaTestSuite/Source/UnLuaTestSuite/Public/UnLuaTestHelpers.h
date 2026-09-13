@@ -253,6 +253,9 @@ EPIC_TEST_BOOLEAN_(TEXT(#expression), expression, false)
 #define TEST_EQUAL(expression, expected) \
 EPIC_TEST_BOOLEAN_(TEXT(#expression), expression, expected)
 
+#define TEST_UTF8_EQUAL(expression, expected) \
+TestEqual(TEXT(#expression), FUtf8StringView(reinterpret_cast<const UTF8CHAR*>(expression)), UTF8TEXTVIEW(expected));
+
 #define TEST_QUAT_EQUAL(expression, expected) \
 EPIC_TEST_BOOLEAN_(TEXT(#expression), FQuat::ErrorAutoNormalize(expression, expected) < 0.0001, true)
 

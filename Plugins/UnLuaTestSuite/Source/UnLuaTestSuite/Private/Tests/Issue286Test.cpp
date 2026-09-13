@@ -28,7 +28,7 @@ BEGIN_TESTSUITE(FIssue286Test, TEXT("UnLua.Regression.Issue286 蓝图 TMap FindR
             const auto L = UnLua::GetState();
             lua_getglobal(L, "Result");
             const auto Error = lua_tostring(L, -1);
-            TestEqual(TEXT("Result"), Error, "passed");
+            TestEqual(TEXT("Result"), FUtf8StringView(reinterpret_cast<const UTF8CHAR*>(Error)), UTF8TEXTVIEW("passed"));
             return true;
             }));
         ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
