@@ -18,6 +18,16 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+static void TickWorld(UWorld* World)
+{
+    // Actor tick functions are scheduled against GFrameCounter.  Unlike a normal
+    // editor frame, a direct UWorld::Tick() does not advance it for us.
+    World->Tick(LEVELTICK_All, 1.0f / 60.0f);
+    ++GFrameCounter;
+    World->Tick(LEVELTICK_All, 1.0f / 60.0f);
+    ++GFrameCounter;
+}
+
 static void Run(TFunction<void(lua_State*, UWorld*)> Test)
 {
     // SetUp
@@ -40,6 +50,8 @@ static void Run(TFunction<void(lua_State*, UWorld*)> Test)
     Test(L, World);
 
     // TearDown
+    World->BeginTearingDown();
+    World->EndPlay(EEndPlayReason::Quit);
     UnLua::Shutdown();
     GEngine->DestroyWorldContext(World);
     World->DestroyWorld(false);
@@ -59,7 +71,7 @@ bool FUnLuaTest_StaticBinding::RunTest(const FString& Parameters)
         UnLua::RunChunk(L, Chunk1);
 
 
-        World->Tick(LEVELTICK_All, SMALL_NUMBER);
+        TickWorld(World);
 
         const char* Chunk2 = R"(
                 return G_Actor:RunTest()
@@ -87,7 +99,7 @@ bool FUnLuaTest_DynamicBinding::RunTest(const FString& Parameters)
         UnLua::RunChunk(L, Chunk1);
 
 
-        World->Tick(LEVELTICK_All, SMALL_NUMBER);
+        TickWorld(World);
 
         const char* Chunk2 = R"(
                 return G_Actor:RunTest()
@@ -115,7 +127,7 @@ bool FUnLuaTest_ConflictedBinding::RunTest(const FString& Parameters)
                 )";
         UnLua::RunChunk(L, Chunk1);
 
-        World->Tick(LEVELTICK_All, SMALL_NUMBER);
+        TickWorld(World);
 
         const char* Chunk2 = R"(
                 return G_Actor:RunTest()
@@ -140,7 +152,7 @@ bool FUnLuaTest_MultipleBinding::RunTest(const FString& Parameters)
                 )";
         UnLua::RunChunk(L, Chunk1);
 
-        World->Tick(LEVELTICK_All, SMALL_NUMBER);
+        TickWorld(World);
 
         const char* Chunk2 = R"(
                 return G_Actor:RunTest()
@@ -167,7 +179,7 @@ bool FUnLuaTest_Overridden::RunTest(const FString& Parameters)
                 )";
         UnLua::RunChunk(L, Chunk);
 
-        World->Tick(LEVELTICK_All, SMALL_NUMBER);
+        TickWorld(World);
 
         const auto Actual = lua_tostring(L, -1);
         TEST_UTF8_EQUAL(Actual, "BP ABC Lua");

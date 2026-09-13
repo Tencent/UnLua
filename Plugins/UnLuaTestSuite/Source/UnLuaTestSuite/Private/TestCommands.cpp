@@ -27,7 +27,17 @@ namespace UnLuaTestSuite
 
     bool FOpenMapLatentCommand::Update()
     {
+#if WITH_EDITOR
+        const UWorld* PlayWorld = GEditor ? GEditor->PlayWorld : nullptr;
+        if (!PlayWorld || !PlayWorld->AreActorsInitialized())
+            return false;
+
+        const FString LoadedMap = UWorld::StripPIEPrefixFromPackageName(
+            PlayWorld->GetOutermost()->GetName(), PlayWorld->StreamingLevelsPrefix);
+        return LoadedMap == MapName;
+#else
         return true;
+#endif
     }
 
     void FOpenMapLatentCommand::LoadMap()

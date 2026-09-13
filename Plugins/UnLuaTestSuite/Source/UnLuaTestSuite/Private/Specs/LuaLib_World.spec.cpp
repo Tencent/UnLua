@@ -159,6 +159,11 @@ void FUnLuaLibWorldSpec::Define()
 
     AfterEach([this]
     {
+        if (World->HasBegunPlay())
+        {
+            World->BeginTearingDown();
+            World->EndPlay(EEndPlayReason::Quit);
+        }
         UnLua::Shutdown();
         GEngine->DestroyWorldContext(World);
         World->DestroyWorld(false);
