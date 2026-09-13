@@ -159,9 +159,9 @@ void FUnLuaLibWorldSpec::Define()
 
     AfterEach([this]
     {
+        UnLua::Shutdown();
         GEngine->DestroyWorldContext(World);
         World->DestroyWorld(false);
-        UnLua::Shutdown();
     });
 }
 

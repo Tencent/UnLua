@@ -40,9 +40,9 @@ static void Run(TFunction<void(lua_State*, UWorld*)> Test)
     Test(L, World);
 
     // TearDown
+    UnLua::Shutdown();
     GEngine->DestroyWorldContext(World);
     World->DestroyWorld(false);
-    UnLua::Shutdown();
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FUnLuaTest_StaticBinding, TEXT("UnLua.API.Binding.Static 静态绑定，继承UnLuaInterface::GetModuleName指定脚本路径"),

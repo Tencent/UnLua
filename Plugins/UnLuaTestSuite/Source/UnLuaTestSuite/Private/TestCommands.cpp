@@ -15,6 +15,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "TestCommands.h"
+#include "UObject/GarbageCollection.h"
 
 namespace UnLuaTestSuite
 {
@@ -53,7 +54,19 @@ namespace UnLuaTestSuite
             return false;
         }
 
-        return GEditor->PlayWorld == nullptr && !GEditor->ShouldEndPlayMap();
+        if (GEditor->PlayWorld != nullptr || GEditor->ShouldEndPlayMap())
+            return false;
+
+        if (!bGarbageCollected)
+        {
+            // Map tests create and destroy PIE worlds back-to-back. Fully purge the
+            // completed session before another test unloads its editor map.
+            CollectGarbage(RF_NoFlags, true);
+            bGarbageCollected = true;
+            return false;
+        }
+
+        return true;
 #else
         return true;
 #endif

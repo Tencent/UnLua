@@ -42,6 +42,7 @@ namespace UnLuaTestSuite
 
     private:
         bool bEndRequested = false;
+        bool bGarbageCollected = false;
     };
 }
 
