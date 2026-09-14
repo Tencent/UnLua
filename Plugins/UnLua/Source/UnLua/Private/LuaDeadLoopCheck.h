@@ -48,11 +48,11 @@ namespace UnLua
         public:
             explicit FRunner();
 
+            virtual ~FRunner() override;
+
             virtual uint32 Run() override;
 
             virtual void Stop() override;
-
-            virtual void Exit() override;
 
             void GuardEnter(FGuard* Guard);
 
@@ -61,12 +61,15 @@ namespace UnLua
         private:
             FThreadSafeBool bRunning;
             FRunnableThread* Thread;
+            FEvent* StopEvent;
             FThreadSafeCounter GuardCounter;
             FThreadSafeCounter TimeoutCounter;
             std::atomic<FGuard*> TimeoutGuard;
         };
         
         explicit FDeadLoopCheck(FLuaEnv* Env);
+
+        ~FDeadLoopCheck();
 
         TUniquePtr<FGuard> MakeGuard();
 

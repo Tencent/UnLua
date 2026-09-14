@@ -13,6 +13,7 @@
 // See the License for the specific language governing permissions and limitations under the License.
 
 #include "LuaDeadLoopCheck.h"
+#include "HAL/Event.h"
 #include "HAL/RunnableThread.h"
 #include "UnLuaModule.h"
 
@@ -21,20 +22,28 @@ namespace UnLua
     int32 FDeadLoopCheck::Timeout = 0;
 
     FDeadLoopCheck::FDeadLoopCheck(FLuaEnv* Env)
-        : Env(Env)
+        : Runner(nullptr), Env(Env)
     {
-        Runner = new FRunner();
+    }
+
+    FDeadLoopCheck::~FDeadLoopCheck()
+    {
+        delete Runner;
     }
 
     TUniquePtr<FDeadLoopCheck::FGuard> FDeadLoopCheck::MakeGuard()
     {
         if (Timeout <= 0)
             return TUniquePtr<FGuard>();
+        // Most environments do not enable the watchdog. Start it only when used.
+        if (!Runner)
+            Runner = new FRunner();
         return MakeUnique<FGuard>(this);
     }
 
     FDeadLoopCheck::FRunner::FRunner()
         : bRunning(true),
+          StopEvent(FPlatformProcess::GetSynchEventFromPool()),
           GuardCounter(0),
           TimeoutCounter(0),
           TimeoutGuard(nullptr)
@@ -42,11 +51,25 @@ namespace UnLua
         Thread = FRunnableThread::Create(this, TEXT("LuaDeadLoopCheck"), 0, TPri_BelowNormal);
     }
 
+    FDeadLoopCheck::FRunner::~FRunner()
+    {
+        // The owner must outlive the worker. Wake it immediately instead of
+        // waiting for the next timeout tick during every environment shutdown.
+        Stop();
+        if (Thread)
+        {
+            Thread->WaitForCompletion();
+            delete Thread;
+        }
+        FPlatformProcess::ReturnSynchEventToPool(StopEvent);
+    }
+
     uint32 FDeadLoopCheck::FRunner::Run()
     {
         while (bRunning)
         {
-            FPlatformProcess::Sleep(1.0f);
+            if (StopEvent->Wait(1000))
+                break;
             if (GuardCounter.GetValue() == 0)
                 continue;
 
@@ -68,11 +91,7 @@ namespace UnLua
     {
         bRunning = false;
         TimeoutGuard.store(nullptr);
-    }
-
-    void FDeadLoopCheck::FRunner::Exit()
-    {
-        delete this;
+        StopEvent->Trigger();
     }
 
     void FDeadLoopCheck::FRunner::GuardEnter(FGuard* Guard)

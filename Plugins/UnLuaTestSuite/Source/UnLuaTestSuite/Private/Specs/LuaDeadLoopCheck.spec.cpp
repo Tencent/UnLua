@@ -16,11 +16,29 @@
 #include "UnLuaModule.h"
 #include "UnLuaSettings.h"
 #include "UnLuaTemplate.h"
+#include "HAL/RunnableThread.h"
+#include "HAL/ThreadManager.h"
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+namespace
+{
+    int32 CountDeadLoopCheckThreads()
+    {
+        int32 Count = 0;
+        FThreadManager::Get().ForEachThread([&Count](uint32, FRunnableThread* Thread)
+        {
+            if (Thread->GetThreadName() == TEXT("LuaDeadLoopCheck"))
+                ++Count;
+        });
+        return Count;
+    }
+}
+
 BEGIN_DEFINE_SPEC(FLuaDeadLoopCheckSpec, "UnLua.Settings", EAutomationTestFlags::ProductFilter | EAutomationTestFlags_ApplicationContextMask)
+
+    int32 SavedTimeout = 0;
 
     virtual bool SuppressLogWarnings() override
     {
@@ -33,10 +51,46 @@ void FLuaDeadLoopCheckSpec::Define()
 {
     Describe(TEXT("DeadLoopCheck"), [this]()
     {
+        BeforeEach(EAsyncExecution::TaskGraphMainThread, [this]()
+        {
+            SavedTimeout = GetDefault<UUnLuaSettings>()->DeadLoopCheck;
+        });
+
         AfterEach(EAsyncExecution::TaskGraphMainThread, [this]()
         {
+            UnLua::Shutdown();
             auto& Settings = *GetMutableDefault<UUnLuaSettings>();
-            Settings.DeadLoopCheck = 0;
+            Settings.DeadLoopCheck = SavedTimeout;
+        });
+
+        It(TEXT("Does not create watchdog threads when disabled"), EAsyncExecution::TaskGraphMainThread, [this]()
+        {
+            GetMutableDefault<UUnLuaSettings>()->DeadLoopCheck = 0;
+            UnLua::Startup();
+            const auto InitialThreads = CountDeadLoopCheckThreads();
+            for (int32 Index = 0; Index < 16; ++Index)
+            {
+                UnLua::FLuaEnv Env;
+                Env.DoString("return true");
+                TestEqual(TEXT("Disabled watchdog thread count"), CountDeadLoopCheckThreads(), InitialThreads);
+            }
+            TestEqual(TEXT("Thread count after destroying environments"), CountDeadLoopCheckThreads(), InitialThreads);
+        });
+
+        It(TEXT("Stops watchdog threads when environments are destroyed"), EAsyncExecution::TaskGraphMainThread, [this]()
+        {
+            GetMutableDefault<UUnLuaSettings>()->DeadLoopCheck = 1;
+            UnLua::Startup();
+            const auto InitialThreads = CountDeadLoopCheckThreads();
+            for (int32 Index = 0; Index < 16; ++Index)
+            {
+                {
+                    UnLua::FLuaEnv Env;
+                    Env.DoString("return true");
+                    TestEqual(TEXT("One watchdog per active environment"), CountDeadLoopCheckThreads(), InitialThreads + 1);
+                }
+                TestEqual(TEXT("Watchdog has stopped before destruction returns"), CountDeadLoopCheckThreads(), InitialThreads);
+            }
         });
 
         It(TEXT("设置防止无限循环的超时时间"), EAsyncExecution::TaskGraphMainThread, [this]()
@@ -55,8 +109,6 @@ void FLuaDeadLoopCheckSpec::Define()
                 end
             )";
             Env->DoString(Chunk);
-
-            UnLua::Shutdown();
         });
     });
 }
