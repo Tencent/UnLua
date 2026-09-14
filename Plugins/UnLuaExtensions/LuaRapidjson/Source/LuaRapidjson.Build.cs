@@ -26,8 +26,12 @@ public class LuaRapidjson : ModuleRules
         bEnforceIWYU = false;
 #endif
         bUseUnity = false;
-        PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+        PCHUsage = PCHUsageMode.NoPCHs;
+#if UE_5_5_OR_LATER
+        UndefinedIdentifierWarningLevel = WarningLevel.Off;
+#else
         bEnableUndefinedIdentifierWarnings = false;
+#endif
         bEnableExceptions = true;
 
         PublicDependencyModuleNames.AddRange(
@@ -52,7 +56,7 @@ public class LuaRapidjson : ModuleRules
             }
         );
         
-        PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "src"));
-        PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "include"));
+        PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "src"));
+        PrivateIncludePaths.Add(Path.Combine(ModuleDirectory, "include"));
     }
 }

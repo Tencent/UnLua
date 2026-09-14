@@ -57,15 +57,19 @@ namespace UnLuaDefaultParamCollectorUbtPlugin
 
         private void Generate()
         {
-            foreach (UhtPackage package in Session.Packages)
+            foreach (UhtModule uhtModule in Session.Modules)
             {
-                var moduleType = package.Module.ModuleType;
-                ParseModule(package.Module.Name, moduleType, package.Module.OutputDirectory);
+                var module = uhtModule.Module;
+                var moduleType = module.ModuleType;
+                ParseModule(module.Name, moduleType, module.OutputDirectory);
                 if (moduleType != UHTModuleType.EngineRuntime && moduleType != UHTModuleType.GameRuntime)
                 {
                     continue;
                 }
-                QueueClassExports(package, package);
+                foreach (UhtPackage package in uhtModule.Packages)
+                {
+                    QueueClassExports(package, package);
+                }
             }
             
             // Wait for all the classes to export

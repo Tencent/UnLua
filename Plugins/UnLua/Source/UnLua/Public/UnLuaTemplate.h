@@ -27,6 +27,14 @@ namespace UnLua
     template <class T, class... Args> struct TIsConstructible { enum { Value = std::is_constructible<T, Args...>::value }; };
     template <class T> struct TIsCopyConstructible { enum { Value = std::is_copy_constructible<T>::value }; };
     template <class T> struct TIsDestructible { enum { Value = std::is_destructible<T>::value }; };
+    template <class T> struct TIsTriviallyDestructible { enum { Value = std::is_trivially_destructible_v<T> }; };
+
+    /** Compatibility aliases for Unreal template traits removed in UE 5.8. */
+    template <bool Predicate, typename TrueType, typename FalseType>
+    struct TChooseClass
+    {
+        typedef std::conditional_t<Predicate, TrueType, FalseType> Result;
+    };
 
 
     /**
