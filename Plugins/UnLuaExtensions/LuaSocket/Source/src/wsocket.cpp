@@ -15,6 +15,7 @@
 #include "pierror.h"
 
 #ifdef UNICODE
+#undef gai_strerror
 #define gai_strerror(err) FTCHARToUTF8(gai_strerrorW(err)).Get()
 #endif
 
