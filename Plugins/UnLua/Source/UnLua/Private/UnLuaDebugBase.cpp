@@ -65,7 +65,7 @@ namespace UnLua
         case LUA_TNUMBER:
             if (lua_isinteger(L, Index))
             {
-                ReadableValue = FString::Printf(TEXT("%d"), lua_tointeger(L, Index));
+                ReadableValue = FString::Printf(TEXT("%lld"), (int64)lua_tointeger(L, Index));
             }
             else
             {
@@ -448,7 +448,10 @@ namespace UnLua
         case CPT_UInt64:
             {
                 FNumericProperty *NumericProperty = (FNumericProperty*)InProperty;
-                ReadableValue = FString::Printf(TEXT("%ld"), NumericProperty->GetUnsignedIntPropertyValue(ValuePtr));
+                const bool bUnsigned = PropertyType == CPT_Byte || PropertyType == CPT_UInt16 || PropertyType == CPT_UInt32 || PropertyType == CPT_UInt64;
+                ReadableValue = bUnsigned
+                    ? FString::Printf(TEXT("%llu"), (uint64)NumericProperty->GetUnsignedIntPropertyValue(ValuePtr))
+                    : FString::Printf(TEXT("%lld"), (int64)NumericProperty->GetSignedIntPropertyValue(ValuePtr));
             }
             break;
         case CPT_Float:
