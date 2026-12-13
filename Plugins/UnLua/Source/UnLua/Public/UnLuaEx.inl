@@ -560,6 +560,12 @@ namespace UnLua
     {}
 
     template <typename ClassType, typename RetType, typename... ArgType>
+    TExportedMemberFunction<ClassType, RetType, ArgType...>::TExportedMemberFunction(const FString &InName, TFunction<RetType(ClassType*, ArgType...)> InFunc, const FString &InClassName)
+        : Name(InName), Func(MoveTemp(InFunc))
+        , ClassName(InClassName)
+    {}
+
+    template <typename ClassType, typename RetType, typename... ArgType>
     void TExportedMemberFunction<ClassType, RetType, ArgType...>::Register(lua_State *L)
     {
         // make sure the meta table is on the top of the stack
@@ -998,6 +1004,12 @@ namespace UnLua
     template <typename RetType, typename... ArgType> void TExportedClass<bIsReflected, ClassType, CtorArgType...>::AddFunction(const FString &InName, RetType(ClassType::*InFunc)(ArgType...) const)
     {
         FExportedClassBase::Functions.Add(new TExportedMemberFunction<ClassType, RetType, ArgType...>(InName, InFunc, FExportedClassBase::Name));
+    }
+
+    template <bool bIsReflected, typename ClassType, typename... CtorArgType>
+    template <typename RetType, typename... ArgType> void TExportedClass<bIsReflected, ClassType, CtorArgType...>::AddFunctionWrapper(const FString &InName, TFunction<RetType(ClassType*, ArgType...)> InFunc)
+    {
+        FExportedClassBase::Functions.Add(new TExportedMemberFunction<ClassType, RetType, ArgType...>(InName, MoveTemp(InFunc), FExportedClassBase::Name));
     }
 
     template <bool bIsReflected, typename ClassType, typename... CtorArgType>

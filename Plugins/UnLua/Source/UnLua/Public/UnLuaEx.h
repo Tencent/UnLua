@@ -157,6 +157,7 @@ namespace UnLua
     {
         TExportedMemberFunction(const FString &InName, RetType(ClassType::*InFunc)(ArgType...), const FString &InClassName);
         TExportedMemberFunction(const FString &InName, RetType(ClassType::*InFunc)(ArgType...) const, const FString &InClassName);
+        TExportedMemberFunction(const FString &InName, TFunction<RetType(ClassType*, ArgType...)> InFunc, const FString &InClassName);
 
         virtual void Register(lua_State *L) override;
         virtual int32 Invoke(lua_State *L) override;
@@ -374,6 +375,7 @@ namespace UnLua
 
         template <typename RetType, typename... ArgType> void AddFunction(const FString &InName, RetType(ClassType::*InFunc)(ArgType...));
         template <typename RetType, typename... ArgType> void AddFunction(const FString &InName, RetType(ClassType::*InFunc)(ArgType...) const);
+        template <typename RetType, typename... ArgType> void AddFunctionWrapper(const FString &InName, TFunction<RetType(ClassType*, ArgType...)> InFunc);
         template <typename RetType, typename... ArgType> void AddStaticFunction(const FString &InName, RetType(*InFunc)(ArgType...));
 
         template <ESPMode Mode, typename... ArgType> void AddSharedPtrConstructor();
@@ -525,6 +527,13 @@ UnLua::AddType(#Name, UnLua::GetTypeInterface<Type>()); \
 
 #define ADD_CONST_FUNCTION_EX(Name, RetType, Function, ...) \
             Class->AddFunction<RetType, ##__VA_ARGS__>(Name, (RetType(ClassType::*)(__VA_ARGS__) const)(&ClassType::Function));
+
+/**
+ * Export a callable taking 'ClassType*' as first argument as a member function,
+ * for member functions that can't be exported by pointer (e.g. ones with default arguments).
+ */
+#define ADD_FUNCTION_WRAPPER(Name, RetType, Function, ...) \
+            Class->AddFunctionWrapper(Name, TFunction<RetType(ClassType*, ##__VA_ARGS__)>(Function));
 
 #define ADD_STATIC_FUNCTION(Function) \
             Class->AddStaticFunction(#Function, &ClassType::Function);

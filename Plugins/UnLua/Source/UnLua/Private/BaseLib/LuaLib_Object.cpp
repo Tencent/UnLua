@@ -324,7 +324,8 @@ BEGIN_EXPORT_CLASS(FSoftObjectPtr, const UObject*)
     ADD_FUNCTION_EX("GetAssetName", FString, GetAssetName)
     ADD_FUNCTION_EX("GetLongPackageName", FString, GetLongPackageName)
     ADD_CONST_FUNCTION_EX("Get", UObject*, Get)
-    ADD_CONST_FUNCTION_EX("LoadSynchronous", UObject*, LoadSynchronous)
+    // LoadSynchronous takes an optional ELoadFlags argument on newer engines, so it can't be cast to 'UObject*(FSoftObjectPtr::*)() const'
+    ADD_FUNCTION_WRAPPER("LoadSynchronous", UObject*, [](FSoftObjectPtr* Ptr) -> UObject* { return Ptr->LoadSynchronous(); })
     ADD_LIB(FSoftObjectPtrLib)
 END_EXPORT_CLASS()
 
