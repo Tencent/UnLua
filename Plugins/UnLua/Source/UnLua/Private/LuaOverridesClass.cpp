@@ -22,7 +22,11 @@ ULuaOverridesClass* ULuaOverridesClass::Create(UClass* Class)
     auto ClassName = MakeUniqueObjectName(GetTransientPackage(), Class, FName(*ClassNameString));
     auto Ret = NewObject<ULuaOverridesClass>(GetTransientPackage(), ClassName, RF_Public | RF_Transient);
     Ret->ClassFlags |= CLASS_NewerVersionExists; // bypass FBlueprintActionDatabase::RefreshClassActions
+#if UE_VERSION_OLDER_THAN(5, 6, 0)
     Ret->ClassDefaultObject = StaticClass()->GetDefaultObject();
+#else
+    Ret->SetDefaultObject(StaticClass()->GetDefaultObject());
+#endif
     Ret->SetSuperStruct(StaticClass());
     Ret->Bind();
     Ret->Owner = Class;

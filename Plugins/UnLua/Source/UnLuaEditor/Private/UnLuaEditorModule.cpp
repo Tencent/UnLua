@@ -38,6 +38,17 @@
 
 #define LOCTEXT_NAMESPACE "FUnLuaEditorModule"
 
+#define UNLUA_UE_5_8_OR_LATER (ENGINE_MAJOR_VERSION > 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION >= 8))
+
+static FSimpleMulticastDelegate& GetPostEngineInitDelegate()
+{
+#if UNLUA_UE_5_8_OR_LATER
+    return FCoreDelegates::GetOnPostEngineInit();
+#else
+    return FCoreDelegates::OnPostEngineInit;
+#endif
+}
+
 class FUnLuaEditorModule : public IModuleInterface
 {
 public:
@@ -51,7 +62,7 @@ public:
 
         FUnLuaEditorCommands::Register();
 
-        FCoreDelegates::OnPostEngineInit.AddRaw(this, &FUnLuaEditorModule::OnPostEngineInit);
+        GetPostEngineInitDelegate().AddRaw(this, &FUnLuaEditorModule::OnPostEngineInit);
 
         MainMenuToolbar = MakeShareable(new FMainMenuToolbar);
         BlueprintToolbar = MakeShareable(new FBlueprintToolbar);
@@ -72,7 +83,7 @@ public:
     virtual void ShutdownModule() override
     {
         FUnLuaEditorCommands::Unregister();
-        FCoreDelegates::OnPostEngineInit.RemoveAll(this);
+        GetPostEngineInitDelegate().RemoveAll(this);
         UnregisterSettings();
 
 #if ENGINE_MAJOR_VERSION > 4
@@ -164,7 +175,11 @@ private:
                 return true;
             SuspendedPackages.Add(Package, Class);
             return false;
+#if UNLUA_UE_5_8_OR_LATER
+        }, EGetObjectsFlags::None);
+#else
         }, false);
+#endif
 
         for (const auto Pair : SuspendedPackages)
             ULuaFunction::SuspendOverrides(Pair.Value);

@@ -52,7 +52,9 @@ namespace UnLua
     template <typename T> struct TTypeIntelliSense<TSoftClassPtr<T>> { static FString GetName() { return FString::Printf(TEXT("TSoftClassPtr<%s>"), *TTypeIntelliSense<T>::GetName()); } };
     template <typename T> struct TTypeIntelliSense<TSoftObjectPtr<T>> { static FString GetName() { return FString::Printf(TEXT("TSoftObjectPtr<%s>"), *TTypeIntelliSense<T>::GetName()); } };
     template <typename T> struct TTypeIntelliSense<TWeakObjectPtr<T>> { static FString GetName() { return FString::Printf(TEXT("TWeakObjectPtr<%s>"), *TTypeIntelliSense<T>::GetName()); } };
+PRAGMA_DISABLE_DEPRECATION_WARNINGS // TLazyObjectPtr is deprecated since UE 5.9, but still needs a readable type name while it exists
     template <typename T> struct TTypeIntelliSense<TLazyObjectPtr<T>> { static FString GetName() { return FString::Printf(TEXT("TLazyObjectPtr<%s>"), *TTypeIntelliSense<T>::GetName()); } };
+PRAGMA_ENABLE_DEPRECATION_WARNINGS
     template <typename T> struct TTypeIntelliSense<TScriptInterface<T>> { static FString GetName() { return FString::Printf(TEXT("TScriptInterface<%s>"), *TTypeIntelliSense<T>::GetName()); } };
 
     template <typename T, typename Allocator>
