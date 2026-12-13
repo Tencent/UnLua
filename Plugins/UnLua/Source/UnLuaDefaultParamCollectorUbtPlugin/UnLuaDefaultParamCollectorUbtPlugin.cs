@@ -347,7 +347,7 @@ namespace UnLuaDefaultParamCollectorUbtPlugin
                 }
                 else
                 {
-                    GeneratedContentBuilder.AppendFormat("PC->Parameters.Add(TEXT(\"{0}\"), new FNameParamValue(FName(\"{1}\")));\r\n", property.SourceName, valueStr);
+                    GeneratedContentBuilder.AppendFormat("PC->Parameters.Add(TEXT(\"{0}\"), new FNameParamValue(FName(\"{1}\")));\r\n", property.SourceName, EscapeCppString(valueStr));
                 }
             }
             else if (property is UhtTextProperty)
@@ -359,13 +359,13 @@ namespace UnLuaDefaultParamCollectorUbtPlugin
                 }
                 else
                 {
-                    GeneratedContentBuilder.AppendFormat("PC->Parameters.Add(TEXT(\"{0}\"), new FTextParamValue(FText::FromString(TEXT(\"{1}\"))));\r\n", property.SourceName, valueStr);
+                    GeneratedContentBuilder.AppendFormat("PC->Parameters.Add(TEXT(\"{0}\"), new FTextParamValue(FText::FromString(TEXT(\"{1}\"))));\r\n", property.SourceName, EscapeCppString(valueStr));
                 }
             }
             else if (property is UhtStrProperty)
             {
                 PreAddProperty(classObj, function);
-                GeneratedContentBuilder.AppendFormat("PC->Parameters.Add(TEXT(\"{0}\"), new FStringParamValue(TEXT(\"{1}\")));\r\n", property.SourceName, valueStr);
+                GeneratedContentBuilder.AppendFormat("PC->Parameters.Add(TEXT(\"{0}\"), new FStringParamValue(TEXT(\"{1}\")));\r\n", property.SourceName, EscapeCppString(valueStr));
             }
             else if (property is UhtArrayProperty)
             {
@@ -408,6 +408,28 @@ namespace UnLuaDefaultParamCollectorUbtPlugin
             }
             value = tempValue ?? string.Empty;
             return hasValue;
+        }
+
+        /// <summary>
+        /// Escapes a raw metadata value so it can be emitted inside a C++ string literal.
+        /// Values may span multiple lines, e.g. when a parameter is named like a metadata key ("Comment", "ToolTip").
+        /// </summary>
+        private static string EscapeCppString(string value)
+        {
+            var builder = new StringBuilder(value.Length);
+            foreach (var c in value)
+            {
+                switch (c)
+                {
+                    case '\\': builder.Append("\\\\"); break;
+                    case '"': builder.Append("\\\""); break;
+                    case '\r': builder.Append("\\r"); break;
+                    case '\n': builder.Append("\\n"); break;
+                    case '\t': builder.Append("\\t"); break;
+                    default: builder.Append(c); break;
+                }
+            }
+            return builder.ToString();
         }
 
         private void ParseModule(string moduleName, UHTModuleType moduleType, string IncludeBase)
