@@ -12,7 +12,10 @@
 #pragma push_macro("check")
 #undef check
 
-using namespace rapidjson;
+using rapidjson::Document;
+using rapidjson::SchemaDocument;
+using rapidjson::SchemaValidator;
+using rapidjson::StringBuffer;
 
 template<>
 const char* const Userdata<SchemaDocument>::metatable()
