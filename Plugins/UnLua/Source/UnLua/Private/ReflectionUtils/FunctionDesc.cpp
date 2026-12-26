@@ -24,6 +24,7 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "LuaDeadLoopCheck.h"
 #include "Containers/StaticBitArray.h"
+#include "Misc/EngineVersionComparison.h"
 
 /**
  * Function descriptor constructor
@@ -268,7 +269,11 @@ void FFunctionDesc::BroadcastMulticastDelegate(lua_State *L, int32 NumParams, in
     FFlagArray CleanupFlags;
     const auto Params = Buffer->Get();
     PreCall(L, NumParams, FirstParamIndex, CleanupFlags, Params);
+#if UE_VERSION_OLDER_THAN(5, 8, 0)
     ScriptDelegate->ProcessMulticastDelegate<UObject>(Params);
+#else
+    ScriptDelegate->ProcessDelegate<UObject>(Params);
+#endif
     PostCall(L, NumParams, FirstParamIndex, Params, CleanupFlags);      // !!! have no return values for multi-cast delegates
     Buffer->Pop(Params);
 }
