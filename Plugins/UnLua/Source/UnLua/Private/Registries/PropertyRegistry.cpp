@@ -104,7 +104,9 @@ namespace UnLua
                 nullptr,
                 CPF_None,
                 UECodeGen_Private::EPropertyGenFlags::Bool | UECodeGen_Private::EPropertyGenFlags::NativeBool,
+#if UE_VERSION_OLDER_THAN(5, 8, 0)
                 RF_Transient,
+#endif
 #if UE_VERSION_OLDER_THAN(5, 3, 0)
                 1,
 #endif
@@ -142,7 +144,9 @@ namespace UnLua
                 nullptr,
                 CPF_HasGetValueTypeHash,
                 UECodeGen_Private::EPropertyGenFlags::Int,
+#if UE_VERSION_OLDER_THAN(5, 8, 0)
                 RF_Transient,
+#endif
 #if UE_VERSION_OLDER_THAN(5, 3, 0)
                 1,
 #endif
@@ -178,7 +182,9 @@ namespace UnLua
                 nullptr,
                 CPF_HasGetValueTypeHash,
                 UECodeGen_Private::EPropertyGenFlags::Float,
+#if UE_VERSION_OLDER_THAN(5, 8, 0)
                 RF_Transient,
+#endif
 #if UE_VERSION_OLDER_THAN(5, 3, 0)
                 1,
 #endif
@@ -214,7 +220,9 @@ namespace UnLua
                 nullptr,
                 CPF_HasGetValueTypeHash,
                 UECodeGen_Private::EPropertyGenFlags::Str,
+#if UE_VERSION_OLDER_THAN(5, 8, 0)
                 RF_Transient,
+#endif
 #if UE_VERSION_OLDER_THAN(5, 3, 0)
                 1,
 #endif
@@ -250,7 +258,9 @@ namespace UnLua
                 nullptr,
                 CPF_HasGetValueTypeHash,
                 UECodeGen_Private::EPropertyGenFlags::Name,
+#if UE_VERSION_OLDER_THAN(5, 8, 0)
                 RF_Transient,
+#endif
 #if UE_VERSION_OLDER_THAN(5, 3, 0)
                 1,
 #endif
@@ -286,7 +296,9 @@ namespace UnLua
                 nullptr,
                 CPF_HasGetValueTypeHash,
                 UECodeGen_Private::EPropertyGenFlags::Text,
+#if UE_VERSION_OLDER_THAN(5, 8, 0)
                 RF_Transient,
+#endif
 #if UE_VERSION_OLDER_THAN(5, 3, 0)
                 1,
 #endif
@@ -330,7 +342,9 @@ namespace UnLua
                 nullptr,
                 CPF_HasGetValueTypeHash,
                 UECodeGen_Private::EPropertyGenFlags::Object,
+#if UE_VERSION_OLDER_THAN(5, 8, 0)
                 RF_Transient,
+#endif
 #if UE_VERSION_OLDER_THAN(5, 3, 0)
                 1,
 #endif
@@ -365,7 +379,9 @@ namespace UnLua
                     ? ScriptStruct->GetCppStructOps()->GetComputedPropertyFlags() | CPF_HasGetValueTypeHash
                     : CPF_HasGetValueTypeHash,
                 UECodeGen_Private::EPropertyGenFlags::Struct,
+#if UE_VERSION_OLDER_THAN(5, 8, 0)
                 RF_Transient,
+#endif
 #if UE_VERSION_OLDER_THAN(5, 3, 0)
                 1,
 #endif
@@ -402,7 +418,9 @@ namespace UnLua
 				nullptr,
 				CPF_HasGetValueTypeHash,
 				UECodeGen_Private::EPropertyGenFlags::Enum,
+#if UE_VERSION_OLDER_THAN(5, 8, 0)
 				RF_Transient,
+#endif
 #if UE_VERSION_OLDER_THAN(5, 3, 0)
 				1,
 #endif
